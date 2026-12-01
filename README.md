@@ -29,3 +29,18 @@ exception
             || l_ymd_mm || '」のフォーマットが不正です。'
         );
 end;
+
+apex_debug.info(
+    'l_ymd_mm = [%s]',
+    l_ymd_mm
+);
+
+apex_debug.info(
+    'LENGTH = %s',
+    length(l_ymd_mm)
+);
+
+apex_debug.info(
+    'DUMP = %s',
+    dump(l_ymd_mm, 1016)
+);
