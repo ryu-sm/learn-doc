@@ -93,3 +93,6 @@ apex_debug.info(
 
 
 
+
+raise_application_error(-20000, 'DEBUG row=' || l_fetch_rows_number || ' col=' || i || ' : ' || dump(l_ymd_mm));
+
