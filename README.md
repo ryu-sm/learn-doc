@@ -116,7 +116,23 @@ where message_timestamp > systimestamp - interval '30' minute
 order by message_timestamp desc;
 
 
+-- 过程开头的 begin 之后
+apex_debug.error('MYLOG 开始: file=%s', p_l_file_name);
 
+-- for i in 2 .. l_column_count loop 之前
+apex_debug.error('MYLOG 标题行: row=%s cols=%s', l_fetch_rows_number, l_column_count);
+
+-- 第 314 行 COLUMN_VALUE 之后
+apex_debug.error('MYLOG col=%s val=[%s] len=%s LF=%s',
+    i, l_ymd_mm, length(l_ymd_mm), instr(l_ymd_mm, chr(10)));
+
+
+
+select message_timestamp, message
+from apex_debug_messages
+where message like 'MYLOG%'
+  and message_timestamp > systimestamp - interval '30' minute
+order by id;
 
 
 
