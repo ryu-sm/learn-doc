@@ -109,6 +109,14 @@ raise_application_error(-20000, 'DEBUG row=' || l_fetch_rows_number
 
 
 
+select message_timestamp, message_level, message
+from apex_debug_messages
+where message_timestamp > systimestamp - interval '30' minute
+  and (message like '%ORA-%' or message like '%DEBUG%')
+order by message_timestamp desc;
+
+
+
 
 
 
