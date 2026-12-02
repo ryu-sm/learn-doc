@@ -1,3 +1,20 @@
+select *
+from MITUMORI_DATA_LIST
+order by MITUMORI_DATA_ID desc
+fetch first 5 rows only;
+
+
+select *
+from YOUIN_KEIKAKU
+where MITUMORI_DATA_ID = <刚才的批次ID>
+order by YOUIN_ID;
+
+
+
+
+
+
+
 
 if l.col002 not in ('SI/投資', 'SI／投資') then
     raise_application_error(-20000,p_file_name||'のシート「'||w_sheet_name||'」の項目タイトル('||l.col002||')が指定フォーマットと異なっています。');
