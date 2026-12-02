@@ -1,3 +1,12 @@
+
+if l.col002 not in ('SI/投資', 'SI／投資') then
+    raise_application_error(-20000,p_file_name||'のシート「'||w_sheet_name||'」の項目タイトル('||l.col002||')が指定フォーマットと異なっています。');
+end if;
+
+
+
+
+
 begin
     if l_ymd_mm is not null then
 
