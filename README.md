@@ -1,3 +1,21 @@
+
+select message_timestamp,
+       page_view_id,
+       message_level,
+       message
+  from apex_debug_messages
+ where application_id = :APP_ID        -- 换成你的应用 ID
+   and (message like '[TITLE%'
+     or message like '[DATA%'
+     or message like '[TITLE ERR%')
+   and message_timestamp > systimestamp - interval '30' minute
+ order by message_timestamp, id;
+
+
+
+
+
+
 for i in 2 .. l_column_count loop
     DBMS_SQL.COLUMN_VALUE(c_emp_cursor, i, l_ymd_mm);
     apex_debug.message('[TITLE] sheet=%s line=%s col=%s l_ymd_mm=[%s] len=%s',
