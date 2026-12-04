@@ -1,3 +1,13 @@
+for i in 2 .. l_column_count loop
+    DBMS_SQL.COLUMN_VALUE(c_emp_cursor, i, l_ymd_mm);
+    apex_debug.message('[TITLE] sheet=%s line=%s col=%s l_ymd_mm=[%s] len=%s',
+                       l_sheet_name, l_line_number, i, l_ymd_mm, length(l_ymd_mm));
+    begin
+        ...
+
+
+
+
 
 l_ymd_mm := trim(l_ymd_mm);
 
