@@ -1,4 +1,13 @@
 
+
+
+
+https://docs.oracle.com/en/database/oracle/apex/24.1/aeapi/APEX_DATA_PARSER.html
+
+
+
+
+
 select message_timestamp,
        page_view_id,
        message_level,
