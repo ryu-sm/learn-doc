@@ -1,4 +1,15 @@
 
+
+SELECT name, type, line, position, text
+FROM   user_errors
+WHERE  name IN ('YOUIN_KEIKAKU_SAKUSEI',
+                'TYPE_MEIZENBU_REC', 'TYPE_MEIZENBU_ARRAY',
+                'TYPE_SUMMARY_REC',  'TYPE_SUMMARY_ARRAY')
+ORDER BY name, type, sequence;
+
+
+
+
 ALTER TYPE TYPE_MEIZENBU_REC   COMPILE;
 ALTER TYPE TYPE_MEIZENBU_ARRAY COMPILE;
 ALTER TYPE TYPE_SUMMARY_REC    COMPILE;
