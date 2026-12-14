@@ -1,3 +1,18 @@
+
+ALTER TYPE TYPE_MEIZENBU_REC   COMPILE;
+ALTER TYPE TYPE_MEIZENBU_ARRAY COMPILE;
+ALTER TYPE TYPE_SUMMARY_REC    COMPILE;
+ALTER TYPE TYPE_SUMMARY_ARRAY  COMPILE;
+ALTER PACKAGE YOUIN_KEIKAKU_SAKUSEI COMPILE SPECIFICATION;
+ALTER PACKAGE YOUIN_KEIKAKU_SAKUSEI COMPILE BODY;
+
+
+
+
+
+
+
+
 -- ============================================================
 -- 0. 型に属性を追加（末尾に追加。先に1回だけ実行）
 -- ============================================================
