@@ -2,6 +2,28 @@
 
 
 
+SELECT
+    X.*,
+    COUNT(*) OVER (
+        PARTITION BY
+            X.A_GROUP_ID,
+            X.A_SUB_GROUP_ID,
+            X.SI_TOUSI,
+            X.BUNRUI_L,
+            X.BUNRUI_M,
+            X.BUNRUI_S,
+            X.BUNRUI_SYB,
+            X.PRICE_RANK
+    ) AS CNT
+FROM
+    (
+        SELECT DISTINCT
+            YOUIN_KEIKAKU.YOUIN_ID,
+            ...（原来的内容不变）
+    ) X        -- ← 子查询最后的右括号后面加上别名 X
+
+
+
 ALTER TYPE TYPE_MEIZENBU_ARRAY COMPILE;
 ALTER PACKAGE YOUIN_KEIKAKU_SAKUSEI COMPILE BODY;
 
