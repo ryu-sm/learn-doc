@@ -1,4 +1,152 @@
+-- ============================================================
+-- 0. 型に属性を追加（末尾に追加。先に1回だけ実行）
+-- ============================================================
+ALTER TYPE TYPE_SUMMARY_REC
+  ADD ATTRIBUTE (YOUIN_ID VARCHAR2(40 CHAR), CNT NUMBER) CASCADE;
 
+-- 実行後、パッケージを再コンパイル
+-- ALTER PACKAGE YOUIN_KEIKAKU_SAKUSEI COMPILE BODY;
+
+
+-- ============================================================
+-- 要員計画サマリ 今回SQL
+-- 元のロジックのまま、★印の箇所のみ追加
+--   ★ YOUIN_ID を出力
+--   ★ CNT：GROUP_ID / SUB_GROUP_ID / SI_TOUSI / BUNRUI_L / BUNRUI_M /
+--          BUNRUI_S / BUNRUI_SYB / PRICE_RANK が同じ組み合わせの件数
+-- ============================================================
+FUNCTION SUMMARY_SELECT_CNTN(p_id NUMBER) RETURN TYPE_SUMMARY_ARRAY
+IS
+    p_shutsuryoku_arr TYPE_SUMMARY_ARRAY := TYPE_SUMMARY_ARRAY();
+
+    CURSOR c_summary IS
+        SELECT
+            A.SI_TOUSI         AS SI_TOUSI,
+            A.BUNRUI_L         AS BUNRUI_L,
+            A.BUNRUI_SYB       AS BUNRUI_SYB,
+            B.KOUSUU_KBN       AS KOUSUU_KBN,
+            B.YMD              AS YMD,
+            SUM(B.KOUSUU_MM)   AS MM,
+            A.YOUIN_ID         AS YOUIN_ID,      -- ★追加
+            A.CNT              AS CNT            -- ★追加
+        FROM
+            (
+                -- ★追加：DISTINCT 後の明細に対して件数を数える
+                SELECT
+                    D.*,
+                    COUNT(*) OVER (
+                        PARTITION BY
+                            D.GROUP_ID,
+                            D.SUB_GROUP_ID,
+                            D.SI_TOUSI,
+                            D.BUNRUI_L,
+                            D.BUNRUI_M,
+                            D.BUNRUI_S,
+                            D.BUNRUI_SYB,
+                            D.PRICE_RANK
+                    ) AS CNT
+                FROM
+                    (
+                        -- ↓ここから元の副問合せ（変更なし）
+                        SELECT DISTINCT
+                            YOUIN_KEIKAKU.YOUIN_ID,
+                            YOUIN_KEIKAKU.MITUMORI_DATA_ID,
+                            YOUIN_KEIKAKU.PROJECT_CODE,
+                            YOUIN_KEIKAKU.GROUP_ID,
+                            YOUIN_KEIKAKU.CREATE_TIME,
+                            YOUIN_KEIKAKU.SI_TOUSI,
+                            YOUIN_KEIKAKU.BUNRUI_L,
+                            YOUIN_KEIKAKU.BUNRUI_M,
+                            YOUIN_KEIKAKU.BUNRUI_S,
+                            YOUIN_KEIKAKU.BUNRUI_SYB,
+                            YOUIN_KEIKAKU.PRICE_RANK,
+                            YOUIN_KEIKAKU.SUB_GROUP_ID,
+                            YOUIN_KEIKAKU.MITUMORI_RECORDER,
+                            YOUIN_KEIKAKU.KOUSUU_MD,
+                            YOUIN_KEIKAKU."COMMENT"
+                        FROM
+                            YOUIN_KEIKAKU,
+                            (
+                                SELECT
+                                    MAX(Y.MITUMORI_DATA_ID) AS MAX_MITUMORI_DATA_ID,
+                                    Y.SUB_GROUP_ID,
+                                    Y.GROUP_ID
+                                FROM
+                                    YOUIN_KEIKAKU Y,
+                                    YOUIN_KEIKAKU_EXEC_LIST L
+                                WHERE
+                                        Y.MITUMORI_DATA_ID <= L.MITUMORI_ID_SELECTED
+                                    AND L.ID = p_id
+                                    AND Y.PROJECT_CODE = YOUIN_KEIKAKU_SAKUSEI.GET_PROJECT_CODE(p_id)
+                                    AND Y.BUNRUI_SYB IN ('1', '4', '5')
+                                GROUP BY
+                                    SUB_GROUP_ID,
+                                    GROUP_ID
+                            ) MAXYOUIN,
+                            GROUP_MASTER,
+                            SUB_GROUP_MASTER
+                        WHERE
+                                YOUIN_KEIKAKU.MITUMORI_DATA_ID = MAXYOUIN.MAX_MITUMORI_DATA_ID
+                            AND YOUIN_KEIKAKU.SUB_GROUP_ID     = MAXYOUIN.SUB_GROUP_ID
+                            AND YOUIN_KEIKAKU.GROUP_ID         = MAXYOUIN.GROUP_ID
+                            AND YOUIN_KEIKAKU.SUB_GROUP_ID     = SUB_GROUP_MASTER.SUB_GROUP_ID
+                            AND YOUIN_KEIKAKU.GROUP_ID         = GROUP_MASTER.GROUP_ID
+                            AND YOUIN_KEIKAKU.PROJECT_CODE     = YOUIN_KEIKAKU_SAKUSEI.GET_PROJECT_CODE(p_id)
+                        -- ↑ここまで元の副問合せ
+                    ) D
+            ) A,
+            YOUIN_KEIKAKU_SUB B
+        WHERE
+                A.YOUIN_ID = B.YOUIN_ID
+            AND (
+                    B.KOUSUU_KBN = '1'
+                 OR (
+                        B.KOUSUU_KBN = '2'
+                    AND TO_NUMBER(B.YMD) >= TO_NUMBER(YOUIN_KEIKAKU_SAKUSEI.GET_PROJECT_START_END_DATE('START_DATE', p_id, 'NEW'))
+                    AND TO_NUMBER(B.YMD) <= TO_NUMBER(YOUIN_KEIKAKU_SAKUSEI.GET_PROJECT_START_END_DATE('END_DATE',   p_id, 'NEW'))
+                    )
+                )
+            AND A.BUNRUI_SYB IN ('1', '4', '5')
+        GROUP BY
+            A.SI_TOUSI,
+            A.BUNRUI_L,
+            A.BUNRUI_SYB,
+            B.KOUSUU_KBN,
+            B.YMD,
+            A.YOUIN_ID,                          -- ★追加
+            A.CNT                                -- ★追加
+        ORDER BY
+            A.SI_TOUSI   ASC,
+            A.BUNRUI_L   ASC,
+            A.BUNRUI_SYB ASC,
+            B.KOUSUU_KBN ASC,
+            B.YMD        ASC,
+            A.YOUIN_ID   ASC;                    -- ★追加
+
+    l_shutsuryoku_rec c_summary%ROWTYPE;
+    l_count           INTEGER;
+BEGIN
+    l_count := 1;
+    OPEN c_summary;
+    LOOP
+        FETCH c_summary INTO l_shutsuryoku_rec;
+        EXIT WHEN c_summary%NOTFOUND;
+        p_shutsuryoku_arr.EXTEND;
+        p_shutsuryoku_arr(l_count) := TYPE_SUMMARY_REC(
+            l_shutsuryoku_rec.SI_TOUSI,
+            l_shutsuryoku_rec.BUNRUI_L,
+            l_shutsuryoku_rec.BUNRUI_SYB,
+            l_shutsuryoku_rec.KOUSUU_KBN,
+            l_shutsuryoku_rec.YMD,
+            l_shutsuryoku_rec.MM,
+            l_shutsuryoku_rec.YOUIN_ID,          -- ★追加
+            l_shutsuryoku_rec.CNT                -- ★追加
+        );
+        l_count := l_count + 1;
+    END LOOP;
+    CLOSE c_summary;
+    RETURN p_shutsuryoku_arr;
+END;
 
 
 
