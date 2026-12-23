@@ -1,5 +1,11 @@
 
 
+
+@nts02481
+メンションされた方のうち、現時点で未記入なのは朱 海虹さんのみです。マタモDMで連絡済みですが、まだ返信がありません（Wechatの連絡先は持っていません）。
+
+
+
 select banner_full from v$version;
 
 select version_full from product_component_version;
