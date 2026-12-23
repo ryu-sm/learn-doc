@@ -1,5 +1,13 @@
 
 
+select banner_full from v$version;
+
+select version_full from product_component_version;
+
+begin
+  dbms_output.put_line(dbms_db_version.version || '.' || dbms_db_version.release);
+end;
+
 
 
 
